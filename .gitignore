@@ -1,17 +1,24 @@
 # Dependencies
-/node_modules
+node_modules/
+vendor/
 
-# Next.js
-/.next/
-/out/
-
-# Production
-/build
+# Build outputs
+dist/
+build/
+.next/
+out/
 
 # Environment files
 .env
 .env.local
 .env.*.local
+backend/.env
+
+# Laravel runtime caches & local sqlite
+backend/database/*.sqlite
+backend/storage/*.key
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
 
 # Misc
 .DS_Store

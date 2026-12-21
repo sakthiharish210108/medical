@@ -1,37 +1,44 @@
-# AuraCare AI — Telemedicine & Clinic Appointment Booking System
+# AuraCare AI — Laravel 12 + React (Vite) Clinic & Telemedicine Platform
 
-Full-stack outpatient clinic and telemedicine platform built with **Next.js (App Router + TypeScript)**, **Tailwind CSS**, **XAMPP MySQL (`medicine` database via `mysql2`)**, **Cloudinary**, and **`@react-pdf/renderer`**.
+Migrated from Next.js to **Laravel 12 (PHP 8.2 REST API)** + **React 19 (Vite + TypeScript + Tailwind CSS v4)** backed by **XAMPP MySQL (`medicine` database)**.
 
-## Theme Palette
-- **Cream**: `#FBF7F0` / `#FFF4E6` (bright warm workspace canvas, soft highlights, borders `#E8DFCF`)
-- **Ink**: `#141926` / `#0C101A` (navigation sidebar, deep headers, crisp high-contrast typography)
-- **Bright Red-Orange**: `#F04E23` / `#FF7A45` (primary CTAs, AI highlights, active token glow, hover accents)
+## Palette
+- **Cream**: `#FBF7F0` / `#FFF4E6`
+- **Ink**: `#141926` / `#0C101A`
+- **Bright Red-Orange**: `#F04E23` / `#FF7A45`
 
-## Database Setup (XAMPP MySQL — `medicine`)
-1. Open **XAMPP Control Panel** and start **MySQL** (`127.0.0.1:3306`).
-2. Ensure database **`medicine`** exists in phpMyAdmin (optional SQL schema file available at [database/schema.sql](database/schema.sql); tables also auto-create on first request).
-3. `.env.local` defaults match XAMPP out of the box:
-   ```env
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_USER=root
-   DB_PASSWORD=
-   DB_NAME=medicine
+## Folder Structure
+```
+medical/
+├── backend/              # Laravel 12 API (PHP 8.2 + MySQL `medicine` DB)
+├── frontend/             # React 19 + Vite + TypeScript + Tailwind CSS v4
+└── database/schema.sql   # Full XAMPP MySQL schema (`medicine`)
+```
+
+## Quick Start (Local XAMPP)
+1. Start **MySQL** in **XAMPP Control Panel** (`127.0.0.1:3306`, DB: `medicine`).
+2. Start **Laravel Backend** (Terminal 1):
+   ```powershell
+   cd backend
+   C:\xampp\php\php.exe artisan serve --port=8000
    ```
-4. Start the app (`npm run dev`) and visit **`http://localhost:3000/api/seed`** (or click **Seed Now** on `/login`).
+3. Start **React Frontend** (Terminal 2):
+   ```powershell
+   cd frontend
+   npm run dev
+   ```
+4. Open **`http://localhost:5173`** (Vite automatically proxies `/api/*` to Laravel `http://127.0.0.1:8000`).
 
-## Separate Role Login Credentials
-| Role | Username | Password | Email | Portal |
-| :--- | :--- | :--- | :--- | :--- |
-| **Doctor** (General) | `dr_priya` | `Doctor@123` | `priya.nair@auracare.ai` | `/doctor/dashboard` |
-| **Doctor** (Cardiology) | `dr_elena` | `Doctor@123` | `elena.vance@auracare.ai` | `/doctor/dashboard` |
-| **Doctor** (Pediatrics) | `dr_marcus` | `Doctor@123` | `marcus.chen@auracare.ai` | `/doctor/dashboard` |
-| **Doctor** (Neurology) | `dr_simon` | `Doctor@123` | `simon.kapoor@auracare.ai` | `/doctor/dashboard` |
-| **Receptionist** | `reception01` | `Reception@123` | `reception@auracare.ai` | `/reception/dashboard` |
-| **Patient** | `patient_arjun` | `Patient@123` | `arjun.mehta@auracare.ai` | `/patient/dashboard` |
+## Login Credentials
+| Role | Username | Password |
+| :--- | :--- | :--- |
+| **Doctor** (General) | `dr_priya` | `Doctor@123` |
+| **Doctor** (Cardiology) | `dr_elena` | `Doctor@123` |
+| **Doctor** (Pediatrics) | `dr_marcus` | `Doctor@123` |
+| **Doctor** (Neurology) | `dr_simon` | `Doctor@123` |
+| **Receptionist** | `reception01` | `Reception@123` |
+| **Patient** | `patient_arjun` | `Patient@123` |
 
-- Sample Returning Family Phone Lookup: `7904081930` (3 linked profiles)
-- Allowed Contact Numbers: `6382724913`, `7904081930`, `9442705665`, `9489858455`
-- Sample UHIDs: `AC-2026-101`, `AC-2026-102`, `AC-2026-103`, `AC-2026-104`
-- Public Waiting Room TV Display: `/queue-display`
-- GST Compliance: **0% GST** on Doctor Consultation Fee; **5% GST** strictly on prescribed medicines & select medical equipment.
+- Allowed Clinic / Demo Phone Numbers: `6382724913`, `7904081930`, `9442705665`, `9489858455`
+- Public Waiting Room TV Display: `http://localhost:5173/queue-display`
+- GST Compliance: **0% GST** on Doctor Consultation Fees; **5% GST** strictly on medicines & select medical equipment.
