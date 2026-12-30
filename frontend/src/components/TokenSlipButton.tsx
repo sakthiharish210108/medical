@@ -67,7 +67,7 @@ export function TokenSlipButton({ slip, compact = false }: { slip: TokenSlipData
         type="button"
         onClick={() => setOpen(true)}
         title="Print Token Slip"
-        className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F5D5C8] bg-[#FFF4E6] font-bold text-[#D63B13] transition hover:bg-[#FFEAE3] cursor-pointer ${
+        className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F5D5C8] bg-[#FFF4E6] font-bold text-[#B8300E] transition hover:bg-[#FFEAE3] cursor-pointer ${
           compact ? "p-1.5" : "px-3 py-1.5 text-xs"
         }`}
       >
@@ -93,12 +93,12 @@ export function TokenSlipButton({ slip, compact = false }: { slip: TokenSlipData
               <div className="mt-1 text-5xl font-black tracking-tight">{slip.tokenNumber}</div>
             </div>
             <div className="space-y-2 p-5 text-xs">
-              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-500">Patient</span><strong className="text-[#141926]">{slip.patientName}</strong></div>
-              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-500">UHID</span><strong className="font-mono text-[#D63B13]">{slip.uhid || "—"}</strong></div>
-              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-500">Doctor</span><strong className="text-[#141926]">{slip.doctorName || "—"}</strong></div>
-              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-500">Room / Suite</span><strong className="text-[#141926]">{slip.room || "—"}</strong></div>
-              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-500">Slot</span><strong className="text-[#141926]">{slip.date || "Today"} · {slip.timeSlot || "—"}</strong></div>
-              <div className="flex justify-between"><span className="text-slate-500">Payment</span><strong className="text-[#141926]">{slip.paymentStatus || "PENDING"}</strong></div>
+              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-600">Patient</span><strong className="text-[#141926]">{slip.patientName}</strong></div>
+              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-600">UHID</span><strong className="font-mono text-[#B8300E]">{slip.uhid || "—"}</strong></div>
+              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-600">Doctor</span><strong className="text-[#141926]">{slip.doctorName || "—"}</strong></div>
+              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-600">Room / Suite</span><strong className="text-[#141926]">{slip.room || "—"}</strong></div>
+              <div className="flex justify-between border-b border-dashed border-[#E8DFCF] pb-1.5"><span className="text-slate-600">Slot</span><strong className="text-[#141926]">{slip.date || "Today"} · {slip.timeSlot || "—"}</strong></div>
+              <div className="flex justify-between"><span className="text-slate-600">Payment</span><strong className="text-[#141926]">{slip.paymentStatus || "PENDING"}</strong></div>
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-[#E8DFCF] bg-[#FFF4E6] px-5 py-3">
               <span className="text-[10px] font-semibold text-[#7A220C]">Help: {CLINIC_RECEPTION_PHONE}</span>

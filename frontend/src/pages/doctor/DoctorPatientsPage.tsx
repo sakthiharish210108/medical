@@ -38,7 +38,7 @@ export default function DoctorPatientsPage() {
         <h1 className="text-2xl font-extrabold text-slate-900">
           Patients &amp; Medical History
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600">
           Search returning patients by name, UHID, or mobile number to review allergy alerts and
           uploaded lab reports.
         </p>
@@ -52,7 +52,7 @@ export default function DoctorPatientsPage() {
         className="flex gap-2 rounded-2xl border border-slate-200 bg-white p-3"
       >
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -106,7 +106,7 @@ export default function DoctorPatientsPage() {
                     href={rep.fileUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-[#FBF7F0] px-2.5 py-1 text-[11px] font-semibold text-[#141926] hover:border-[#141926]/40"
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-[#FBF7F0] px-2.5 py-1 text-[11px] font-semibold text-[#141926] hover:border-[#141926]/40"
                   >
                     {rep.title}
                     <ExternalLink className="h-3 w-3" />
@@ -117,8 +117,8 @@ export default function DoctorPatientsPage() {
           </div>
         ))}
         {patients.length === 0 && (
-          <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-            <Users className="mx-auto h-7 w-7 text-slate-400" />
+          <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+            <Users className="mx-auto h-7 w-7 text-slate-600" />
             <p className="mt-2">No matching patient records found.</p>
           </div>
         )}

@@ -1,4 +1,16 @@
-export type UserRole = "PATIENT" | "DOCTOR" | "RECEPTIONIST";
+export type UserRole = "PATIENT" | "DOCTOR" | "RECEPTIONIST" | "NURSE";
+
+export interface NurseProfileInfo {
+  id: string;
+  nurseCode: string;
+  name: string;
+  phone: string;
+  qualification: string;
+  specialization: string;
+  assignedRoom: string;
+  defaultShift: string;
+  status: string;
+}
 
 export interface SessionUser {
   id: string;
@@ -14,6 +26,7 @@ export interface SessionUser {
   consultationFee?: number;
   availabilityStatus?: string;
   phone?: string;
+  nurseProfile?: NurseProfileInfo | null;
 }
 
 export function getRoleHomePath(role: UserRole): string {
@@ -22,6 +35,8 @@ export function getRoleHomePath(role: UserRole): string {
       return "/doctor/dashboard";
     case "RECEPTIONIST":
       return "/reception/dashboard";
+    case "NURSE":
+      return "/nurse/dashboard";
     case "PATIENT":
     default:
       return "/patient/dashboard";

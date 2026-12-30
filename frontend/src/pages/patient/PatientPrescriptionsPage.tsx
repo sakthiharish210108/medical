@@ -164,7 +164,7 @@ export default function PatientPrescriptionsPage() {
         <h1 className="text-2xl font-extrabold text-slate-900">
           Digital Prescriptions, 5% GST Bills &amp; Lab Reports
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600">
           Doctor Consultation Fee is <strong>0% GST (Exempt)</strong>. Prescribed medicines &amp;
           medical equipment carry <strong>5% GST</strong> only.
         </p>
@@ -186,7 +186,7 @@ export default function PatientPrescriptionsPage() {
                   <StatusBadge status={rx.appointment?.paymentStatus || "PENDING"} />
                 </div>
                 <h2 className="mt-2 text-lg font-bold text-slate-900">{rx.diagnosis}</h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   {rx.doctor?.name} ({rx.doctor?.qualification}) · {rx.appointment?.date} · Token{" "}
                   {rx.appointment?.tokenNumber}
                 </p>
@@ -241,7 +241,7 @@ export default function PatientPrescriptionsPage() {
                   <tr>
                     <td className="px-3 py-2">Doctor Consultation Fee</td>
                     <td className="px-3 py-2 text-right">{formatINR(rx.doctorFee)}</td>
-                    <td className="px-3 py-2 text-center font-semibold text-emerald-700">0%</td>
+                    <td className="px-3 py-2 text-center font-semibold text-emerald-800">0%</td>
                     <td className="px-3 py-2 text-right">₹0.00</td>
                     <td className="px-3 py-2 text-right font-semibold">
                       {formatINR(rx.doctorFee)}
@@ -287,8 +287,8 @@ export default function PatientPrescriptionsPage() {
         ))}
 
         {rxs.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-            <FileText className="mx-auto h-7 w-7 text-slate-400" />
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+            <FileText className="mx-auto h-7 w-7 text-slate-600" />
             <p className="mt-2">No digital prescriptions issued yet.</p>
           </div>
         )}
@@ -298,7 +298,7 @@ export default function PatientPrescriptionsPage() {
       <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4">
         <div>
           <h2 className="text-base font-bold text-[#141926]">Upload Lab Reports</h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Stored securely via Laravel API (JPG, PNG, WebP, or PDF up to 10 MB).
           </p>
         </div>
@@ -333,7 +333,7 @@ export default function PatientPrescriptionsPage() {
             {uploadMsg ? (
               <div
                 className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                  uploadMsg.type === "ok" ? "text-emerald-700" : "text-rose-700"
+                  uploadMsg.type === "ok" ? "text-emerald-800" : "text-rose-700"
                 }`}
               >
                 {uploadMsg.type === "ok" ? (
@@ -369,7 +369,7 @@ export default function PatientPrescriptionsPage() {
               >
                 <div>
                   <div className="font-bold text-slate-900">{rep.title}</div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-[11px] text-slate-600">
                     {p.name} · {new Date(rep.uploadedAt).toLocaleDateString()}
                   </div>
                 </div>

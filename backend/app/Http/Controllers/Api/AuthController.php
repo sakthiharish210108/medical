@@ -60,9 +60,32 @@ class AuthController extends Controller
                 'specialty' => (string) ($user->specialty ?? ''),
                 'qualification' => (string) ($user->qualification ?? ''),
                 'room' => (string) ($user->room ?? ''),
+                'nurseProfile' => $user->role === 'NURSE' ? $this->getNurseProfile($user) : null,
             ],
             'redirectTo' => TokenAuthService::roleHomePath((string) $user->role),
         ])->withCookie(TokenAuthService::makeCookie($token));
+    }
+
+    private function getNurseProfile(object $user): ?array
+    {
+        $nurse = DB::table('nurses')->where('user_id', $user->id)->first();
+        if (!$nurse) {
+            $nurse = DB::table('nurses')->where('name', $user->name)->first();
+        }
+        if (!$nurse) {
+            return null;
+        }
+        return [
+            'id' => (string) $nurse->id,
+            'nurseCode' => (string) $nurse->nurse_code,
+            'name' => (string) $nurse->name,
+            'phone' => (string) $nurse->phone,
+            'qualification' => (string) $nurse->qualification,
+            'specialization' => (string) $nurse->specialization,
+            'assignedRoom' => (string) $nurse->assigned_room,
+            'defaultShift' => (string) $nurse->default_shift,
+            'status' => (string) $nurse->status,
+        ];
     }
 
     public function register(Request $request)
@@ -231,6 +254,7 @@ class AuthController extends Controller
                 'consultationFee' => (float) ($u->consultation_fee ?? 0),
                 'availabilityStatus' => (string) ($u->availability_status ?? 'AVAILABLE'),
                 'phone' => (string) ($u->phone ?? ''),
+                'nurseProfile' => $u->role === 'NURSE' ? $this->getNurseProfile($u) : null,
             ],
             'profiles' => $profiles,
         ]);

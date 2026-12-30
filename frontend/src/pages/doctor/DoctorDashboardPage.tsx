@@ -288,13 +288,13 @@ export default function DoctorDashboardPage() {
               Doctor Daily Queue
             </h1>
             {todayLabel && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5D5C8] bg-white px-3 py-1 text-xs font-semibold text-[#D63B13]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5D5C8] bg-white px-3 py-1 text-xs font-semibold text-[#B8300E]">
                 <Calendar className="h-3.5 w-3.5 text-[#F04E23]" />
                 {todayLabel}
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Active patients appear first. Review triage urgency, vitals, allergies, and start
             consultations.
           </p>
@@ -359,10 +359,10 @@ export default function DoctorDashboardPage() {
               : "border-slate-200 hover:border-[#FF7A45]/60"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>Waiting in Queue</span>
             {statusFilter === "WAITING" && (
-              <span className="rounded-full bg-[#FFF4E6] px-2 py-0.5 text-[10px] font-bold text-[#B84312]">
+              <span className="rounded-full bg-[#FFF4E6] px-2 py-0.5 text-[10px] font-bold text-[#9E2A0E]">
                 Filtered
               </span>
             )}
@@ -381,10 +381,10 @@ export default function DoctorDashboardPage() {
               : "border-slate-200 hover:border-[#F04E23]/60"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>In Consultation</span>
             {statusFilter === "IN_CONSULTATION" && (
-              <span className="rounded-full bg-[#FFEAE3] px-2 py-0.5 text-[10px] font-bold text-[#D63B13]">
+              <span className="rounded-full bg-[#FFEAE3] px-2 py-0.5 text-[10px] font-bold text-[#B8300E]">
                 Filtered
               </span>
             )}
@@ -403,15 +403,15 @@ export default function DoctorDashboardPage() {
               : "border-slate-200 hover:border-emerald-400/70"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>Completed Today</span>
             {statusFilter === "COMPLETED" && (
-              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                 Filtered
               </span>
             )}
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-emerald-700">
+          <div className="mt-2 text-3xl font-extrabold text-emerald-800">
             {counts.completed}
           </div>
         </button>
@@ -473,7 +473,7 @@ export default function DoctorDashboardPage() {
                 className={`rounded-lg px-2.5 py-1 transition cursor-pointer ${
                   visitFilter === vt.key
                     ? "bg-white text-[#141926] shadow-xs"
-                    : "text-slate-500 hover:text-[#141926]"
+                    : "text-slate-600 hover:text-[#141926]"
                 }`}
               >
                 {vt.label}
@@ -482,7 +482,7 @@ export default function DoctorDashboardPage() {
           </div>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" />
             <input
               type="text"
               value={searchQuery}
@@ -525,7 +525,7 @@ export default function DoctorDashboardPage() {
                         : apt.priority === "EMERGENCY"
                         ? "bg-rose-600 text-white"
                         : isInConsult
-                        ? "bg-[#F04E23] text-white"
+                        ? "bg-[#C4320F] text-white"
                         : "bg-[#141926] text-[#FBF7F0]"
                     }`}
                   >
@@ -541,7 +541,7 @@ export default function DoctorDashboardPage() {
                       >
                         {apt.patient?.name}
                       </h2>
-                      <span className="font-mono text-xs text-slate-500">
+                      <span className="font-mono text-xs text-slate-600">
                         {apt.patient?.uhid}
                       </span>
                       <StatusBadge status={apt.patientType} />
@@ -595,7 +595,7 @@ export default function DoctorDashboardPage() {
                     {/* Concise AI Triage Box (no duplicate allergy text) */}
                     {(urgencyBadge || complaint) && (
                       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#F5D5C8]/80 bg-[#FFEAE3]/60 px-3 py-1.5 text-[11px] text-[#2A1D21]">
-                        <span className="inline-flex items-center gap-1 font-bold text-[#D63B13]">
+                        <span className="inline-flex items-center gap-1 font-bold text-[#B8300E]">
                           <Sparkles className="h-3 w-3 text-[#F04E23]" />
                           AI Triage
                         </span>
@@ -629,7 +629,7 @@ export default function DoctorDashboardPage() {
                       {apt.prescriptionId && (
                         <a
                           href={`/api/prescriptions/${apt.prescriptionId}/pdf`}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
                         >
                           <FileDown className="h-3.5 w-3.5" />
                           Rx PDF
@@ -652,7 +652,7 @@ export default function DoctorDashboardPage() {
                           <button
                             type="button"
                             onClick={() => callPatient(apt)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F04E23] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#D63B13] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#C4320F] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#A3280B] cursor-pointer"
                           >
                             <Stethoscope className="h-3.5 w-3.5" />
                             Call In
@@ -676,8 +676,8 @@ export default function DoctorDashboardPage() {
         })}
 
         {filteredAndSorted.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-            <CheckCircle2 className="mx-auto h-7 w-7 text-slate-400" />
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+            <CheckCircle2 className="mx-auto h-7 w-7 text-slate-600" />
             <p className="mt-2">
               {appointments.length === 0
                 ? "No appointments assigned to you today yet."
@@ -691,7 +691,7 @@ export default function DoctorDashboardPage() {
                   setVisitFilter("ALL");
                   setSearchQuery("");
                 }}
-                className="mt-3 rounded-lg bg-[#FFEAE3] px-3 py-1.5 text-xs font-bold text-[#D63B13] hover:bg-[#FFD9CC] cursor-pointer"
+                className="mt-3 rounded-lg bg-[#FFEAE3] px-3 py-1.5 text-xs font-bold text-[#B8300E] hover:bg-[#FFD9CC] cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -711,14 +711,14 @@ export default function DoctorDashboardPage() {
                 </div>
                 <h3 className="mt-0.5 text-lg font-extrabold text-[#141926]">
                   {summaryModal.apt.patient?.name}{" "}
-                  <span className="font-mono text-xs font-normal text-slate-500">
+                  <span className="font-mono text-xs font-normal text-slate-600">
                     ({summaryModal.apt.patient?.uhid})
                   </span>
                 </h3>
               </div>
               <button
                 onClick={() => setSummaryModal(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
                 aria-label="Close summary"
               >
                 <X className="h-5 w-5" />
@@ -726,7 +726,7 @@ export default function DoctorDashboardPage() {
             </div>
 
             {summaryModal.loading ? (
-              <div className="py-8 text-center text-xs text-slate-500">
+              <div className="py-8 text-center text-xs text-slate-600">
                 Loading prescription &amp; consultation notes...
               </div>
             ) : summaryModal.rx ? (
@@ -774,7 +774,7 @@ export default function DoctorDashboardPage() {
                     <strong className="text-[#141926]">
                       {formatINR(summaryModal.rx.grandTotal)}
                     </strong>{" "}
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-slate-600">
                       (incl. {formatINR(summaryModal.rx.gstAmount)} GST)
                     </span>
                   </div>
@@ -793,7 +793,7 @@ export default function DoctorDashboardPage() {
                   <strong>Chief Complaint:</strong>{" "}
                   {cleanChiefComplaint(summaryModal.apt) || "Not recorded"}
                 </p>
-                <p className="text-slate-500">
+                <p className="text-slate-600">
                   No finalized digital prescription found for this visit yet.
                 </p>
                 <Link
@@ -822,14 +822,14 @@ export default function DoctorDashboardPage() {
                   <h3 className="text-base font-extrabold text-[#141926]">
                     Telemedicine Room Ready
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     {videoModalApt.tokenNumber} · {videoModalApt.patient?.name}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setVideoModalApt(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 cursor-pointer"
+                className="rounded-lg p-1 text-slate-600 hover:bg-slate-100 cursor-pointer"
                 aria-label="Close video dialog"
               >
                 <X className="h-5 w-5" />

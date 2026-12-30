@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Clock,
   FileBarChart2,
+  IdCard,
   IndianRupee,
   ListOrdered,
   Megaphone,
@@ -19,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PatientIdCardData, PatientIdCardModal } from "@/components/PatientIdCardModal";
 import { buildWhatsAppLink, CLINIC_NAME } from "@/lib/clinic";
 import { formatINR } from "@/lib/gst";
 import { CLINIC_TIME_SLOTS, getTodayDateString } from "@/lib/queue";
@@ -95,6 +97,24 @@ export default function ReceptionDashboardPage() {
   const [emSubmitting, setEmSubmitting] = useState(false);
 
   const [showShiftModal, setShowShiftModal] = useState(false);
+  const [idCardData, setIdCardData] = useState<PatientIdCardData | null>(null);
+  const [idCardPrepared, setIdCardPrepared] = useState(false);
+
+  async function openIdCard(patientId: string, appointmentId?: string, prepared = false) {
+    try {
+      const qs = appointmentId ? `?appointmentId=${encodeURIComponent(appointmentId)}` : "";
+      const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/id-card${qs}`);
+      const json = await res.json();
+      if (!res.ok || !json.idCard) {
+        notify(json.error || "Could not load Patient ID Card.");
+        return;
+      }
+      setIdCardPrepared(prepared);
+      setIdCardData(json.idCard);
+    } catch {
+      notify("Network error while loading Patient ID Card.");
+    }
+  }
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
@@ -263,6 +283,7 @@ export default function ReceptionDashboardPage() {
         setEmName("");
         setEmSymptoms("");
         await load();
+        await openIdCard(patData.patient.id, aptData.appointment?.id, true);
       } else {
         notify(aptData.error || "Could not create emergency token.");
       }
@@ -307,7 +328,7 @@ export default function ReceptionDashboardPage() {
           <h1 className="text-2xl font-extrabold text-[#141926]">
             Dashboard / Clinic Overview
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Real-time front-desk operations, doctor availability, collections, and live queue.
           </p>
         </div>
@@ -395,7 +416,7 @@ export default function ReceptionDashboardPage() {
       {/* KPI Row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             Total Registered Today
             <Users className="h-4 w-4 text-[#141926]" />
           </div>
@@ -404,7 +425,7 @@ export default function ReceptionDashboardPage() {
           </div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             Avg Wait Forecast
             <Clock className="h-4 w-4 text-[#F04E23]" />
           </div>
@@ -413,19 +434,19 @@ export default function ReceptionDashboardPage() {
           </div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             Desk Payments Paid
             <IndianRupee className="h-4 w-4 text-[#FF7A45]" />
           </div>
           <div className="mt-2 text-3xl font-extrabold text-[#141926]">
             {billing.paidCount}/{appointments.length}
           </div>
-          <div className="mt-1 text-[11px] font-semibold text-emerald-700">
+          <div className="mt-1 text-[11px] font-semibold text-emerald-800">
             {formatINR(billing.totalCollected)} collected
           </div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             Completed Consults
             <ListOrdered className="h-4 w-4 text-[#141926]" />
           </div>
@@ -444,7 +465,7 @@ export default function ReceptionDashboardPage() {
               <h2 className="text-sm font-bold text-[#141926]">
                 Billing &amp; Collection Summary
               </h2>
-              <p className="text-[11px] text-slate-500">Today&apos;s clinic desk tally</p>
+              <p className="text-[11px] text-slate-600">Today&apos;s clinic desk tally</p>
             </div>
             <IndianRupee className="h-5 w-5 text-[#FF7A45]" />
           </div>
@@ -460,19 +481,19 @@ export default function ReceptionDashboardPage() {
 
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="rounded-xl border border-slate-200 bg-[#FBF7F0] p-2.5">
-              <div className="text-[10px] font-semibold text-slate-500">UPI</div>
+              <div className="text-[10px] font-semibold text-slate-600">UPI</div>
               <div className="mt-0.5 font-extrabold text-[#141926]">
                 {formatINR(billing.upi)}
               </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-[#FBF7F0] p-2.5">
-              <div className="text-[10px] font-semibold text-slate-500">Cash</div>
+              <div className="text-[10px] font-semibold text-slate-600">Cash</div>
               <div className="mt-0.5 font-extrabold text-[#141926]">
                 {formatINR(billing.cash)}
               </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-[#FBF7F0] p-2.5">
-              <div className="text-[10px] font-semibold text-slate-500">Card</div>
+              <div className="text-[10px] font-semibold text-slate-600">Card</div>
               <div className="mt-0.5 font-extrabold text-[#141926]">
                 {formatINR(billing.card)}
               </div>
@@ -502,7 +523,7 @@ export default function ReceptionDashboardPage() {
               )}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800"
             >
               <MessageCircle className="h-3.5 w-3.5" />
               WhatsApp Receipt
@@ -516,7 +537,7 @@ export default function ReceptionDashboardPage() {
             <h2 className="text-sm font-bold text-[#141926]">
               Live Doctor Availability
             </h2>
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse-soft" />
               LIVE
             </span>
@@ -531,7 +552,7 @@ export default function ReceptionDashboardPage() {
                   <div className="truncate text-xs font-bold text-[#141926]">
                     {doc.name}
                   </div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-[11px] text-slate-600">
                     {doc.specialty} · <span className="font-semibold">{doc.room}</span>
                   </div>
                 </div>
@@ -563,7 +584,7 @@ export default function ReceptionDashboardPage() {
                     <button
                       type="button"
                       onClick={() => reEnterQueue(apt)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#141926] px-2 py-1 text-[10px] font-bold text-[#FBF7F0] hover:bg-[#0C101A] cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#141926] px-2 py-1 text-[10px] font-bold text-[#FBF7F0] hover:bg-[#0C101A] cursor-pointer"
                     >
                       <RotateCcw className="h-3 w-3" />
                       Re-Enter
@@ -576,7 +597,7 @@ export default function ReceptionDashboardPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-[#FBF7F0] p-6 text-center text-[11px] text-slate-500">
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-[#FBF7F0] p-6 text-center text-[11px] text-slate-600">
               No skipped tokens right now.
             </div>
           )}
@@ -589,7 +610,7 @@ export default function ReceptionDashboardPage() {
           <h2 className="text-sm font-bold text-[#141926]">
             Today&apos;s Queue by Visit Type
           </h2>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {(
               [
                 { key: "ALL", label: "All Visits" },
@@ -632,24 +653,34 @@ export default function ReceptionDashboardPage() {
                 <div className="min-w-0">
                   <div className="truncate font-bold text-[#141926]">
                     {apt.patient?.name}{" "}
-                    <span className="font-mono text-[10px] font-normal text-slate-500">
+                    <span className="font-mono text-[10px] font-normal text-slate-600">
                       ({apt.patient?.uhid})
                     </span>
                   </div>
-                  <div className="truncate text-[11px] text-slate-500">
+                  <div className="truncate text-[11px] text-slate-600">
                     {apt.doctor?.name} · {apt.timeSlot} ·{" "}
                     {apt.visitSource === "WALK_IN" ? "Walk-In" : "Pre-booked"}
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                 <StatusBadge status={apt.mode} />
                 <StatusBadge status={apt.status} />
+                {apt.patient?.id && (
+                  <button
+                    type="button"
+                    onClick={() => openIdCard(apt.patient!.id, apt.id, false)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#F5D5C8] bg-white px-2 py-1 text-[10.5px] font-bold text-[#141926] hover:border-[#F04E23] cursor-pointer"
+                  >
+                    <IdCard className="h-3 w-3 text-[#F04E23]" />
+                    ID Card
+                  </button>
+                )}
               </div>
             </div>
           ))}
           {filteredQueue.length === 0 && (
-            <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
+            <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-600">
               No appointments under this visit type today.
             </div>
           )}
@@ -657,7 +688,7 @@ export default function ReceptionDashboardPage() {
       </div>
 
       {/* Primary Front-Desk Actions */}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <Link
           to="/reception/intake"
           className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-[#141926]/50 hover:shadow-sm"
@@ -672,6 +703,23 @@ export default function ReceptionDashboardPage() {
           </p>
           <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#141926]">
             Open Intake <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+          </div>
+        </Link>
+
+        <Link
+          to="/reception/id-cards"
+          className="group rounded-3xl border border-[#F5D5C8] bg-[#FFEAE3]/40 p-6 shadow-xs transition hover:border-[#F04E23] hover:shadow-sm"
+        >
+          <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#C4320F] text-white">
+            <IdCard className="h-5 w-5" />
+          </div>
+          <h3 className="mt-4 text-base font-bold text-[#141926]">Patient ID Cards</h3>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+            Search by name, token, or phone to preview, copy, download, or reprint QR Patient ID
+            Cards.
+          </p>
+          <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#B8300E]">
+            Open ID Cards <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
           </div>
         </Link>
 
@@ -696,7 +744,7 @@ export default function ReceptionDashboardPage() {
           target="_blank"
           className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-[#141926]/50 hover:shadow-sm"
         >
-          <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+          <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
             <Tv className="h-5 w-5" />
           </div>
           <h3 className="mt-4 text-base font-bold text-[#141926]">Waiting Room TV Board</h3>
@@ -704,7 +752,7 @@ export default function ReceptionDashboardPage() {
             Full-screen privacy-safe public display — Live auto-sync display with room numbers &amp;
             wait forecasts.
           </p>
-          <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+          <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-800">
             Launch Display <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
           </div>
         </Link>
@@ -725,12 +773,12 @@ export default function ReceptionDashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowEmergencyModal(false)}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="text-slate-600 hover:text-slate-700 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               Immediately creates an emergency token pinned to the top of the live queue.
             </p>
             <input
@@ -814,7 +862,7 @@ export default function ReceptionDashboardPage() {
               </div>
               <button
                 onClick={() => setShowShiftModal(false)}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="text-slate-600 hover:text-slate-700 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -822,25 +870,25 @@ export default function ReceptionDashboardPage() {
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="rounded-xl bg-[#FBF7F0] p-3">
-                <div className="text-slate-500">Total Patients</div>
+                <div className="text-slate-600">Total Patients</div>
                 <div className="text-2xl font-black text-[#141926]">
                   {appointments.length}
                 </div>
               </div>
               <div className="rounded-xl bg-[#FBF7F0] p-3">
-                <div className="text-slate-500">Completed Visits</div>
-                <div className="text-2xl font-black text-emerald-700">
+                <div className="text-slate-600">Completed Visits</div>
+                <div className="text-2xl font-black text-emerald-800">
                   {completedCount}
                 </div>
               </div>
               <div className="rounded-xl bg-[#FFF4E6] p-3">
-                <div className="text-[#B84312]">Total Collection</div>
+                <div className="text-[#9E2A0E]">Total Collection</div>
                 <div className="text-xl font-black text-[#141926]">
                   {formatINR(billing.totalCollected)}
                 </div>
               </div>
               <div className="rounded-xl bg-[#FFEAE3] p-3">
-                <div className="text-[#D63B13]">Pending Dues</div>
+                <div className="text-[#B8300E]">Pending Dues</div>
                 <div className="text-xl font-black text-[#F04E23]">
                   {formatINR(billing.pendingDues)}
                 </div>
@@ -880,6 +928,14 @@ export default function ReceptionDashboardPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {idCardData && (
+        <PatientIdCardModal
+          data={idCardData}
+          preparedBanner={idCardPrepared}
+          onClose={() => setIdCardData(null)}
+        />
       )}
     </div>
   );

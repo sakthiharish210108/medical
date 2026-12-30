@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Clock, RefreshCw, Sparkles } from "lucide-react";
 import { DoctorDetailCard, DoctorInfo } from "@/components/DoctorDetailCard";
+import { DoctorInfoChart } from "@/components/DoctorInfoChart";
 import { StatusBadge } from "@/components/StatusBadge";
 
 interface AppointmentRow {
@@ -29,17 +30,25 @@ interface QueueStats {
 
 export default function PatientQueuePage() {
   const [appointments, setAppointments] = useState<AppointmentRow[]>([]);
+  const [doctors, setDoctors] = useState<DoctorInfo[]>([]);
   const [stats, setStats] = useState<QueueStats | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     setRefreshing(true);
     try {
-      const res = await fetch("/api/appointments", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
+      const [aptRes, docRes] = await Promise.all([
+        fetch("/api/appointments", { cache: "no-store" }),
+        fetch("/api/doctors", { cache: "no-store" }),
+      ]);
+      if (aptRes.ok) {
+        const data = await aptRes.json();
         setAppointments(data.appointments || []);
         setStats(data.queueStats || null);
+      }
+      if (docRes.ok) {
+        const dData = await docRes.json();
+        setDoctors(dData.doctors || []);
       }
     } finally {
       setRefreshing(false);
@@ -68,7 +77,7 @@ export default function PatientQueuePage() {
           <h1 className="text-2xl font-extrabold text-slate-900">
             Live Clinic Token Queue
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Real-time MySQL-backed queue synced every 5 seconds with complete doctor check-in
             details.
           </p>
@@ -135,11 +144,11 @@ export default function PatientQueuePage() {
                 <div>
                   <div className="text-sm font-bold text-slate-900">
                     {apt.patient?.name}{" "}
-                    <span className="font-mono text-xs text-slate-500">
+                    <span className="font-mono text-xs text-slate-600">
                       ({apt.patient?.uhid})
                     </span>
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-slate-600">
                     Slot: {apt.timeSlot} · Desk Payment:{" "}
                     <span className="font-semibold">{apt.paymentStatus}</span>
                   </div>
@@ -165,11 +174,19 @@ export default function PatientQueuePage() {
         ))}
 
         {appointments.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
             No appointments scheduled for today yet.
           </div>
         )}
       </div>
+
+      {/* Full Doctor Information Chart for all clinic doctors */}
+      {doctors.length > 0 && (
+        <DoctorInfoChart
+          doctors={doctors}
+          title="All Clinic Doctors — Complete Details"
+        />
+      )}
     </div>
   );
 }

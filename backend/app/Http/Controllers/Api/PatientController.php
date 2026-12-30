@@ -35,6 +35,7 @@ class PatientController extends Controller
 
         $ids = $rows->pluck('id')->all();
         $reportsBy = [];
+        $latestAptBy = [];
         if (!empty($ids)) {
             $reps = DB::table('lab_reports')->whereIn('patient_id', $ids)->orderByDesc('uploaded_at')->get();
             foreach ($reps as $r) {
@@ -46,24 +47,46 @@ class PatientController extends Controller
                     'uploadedAt' => $r->uploaded_at,
                 ];
             }
+            $apts = DB::table('appointments as a')
+                ->leftJoin('users as d', 'd.id', '=', 'a.doctor_id')
+                ->whereIn('a.patient_id', $ids)
+                ->orderByDesc('a.apt_date')
+                ->orderByDesc('a.created_at')
+                ->select('a.id', 'a.patient_id', 'a.token_number', 'a.apt_date', 'a.disease_type', 'a.symptoms', 'a.vitals_bp', 'a.vitals_sugar', 'd.name as doctor_name', 'd.room as doctor_room')
+                ->get();
+            foreach ($apts as $a) {
+                if (!isset($latestAptBy[$a->patient_id])) {
+                    $latestAptBy[$a->patient_id] = $a;
+                }
+            }
         }
 
         return response()->json([
-            'patients' => $rows->map(fn ($p) => [
-                'id' => (string) $p->id,
-                'uhid' => (string) $p->uhid,
-                'phone' => (string) $p->phone,
-                'relationship' => (string) ($p->relationship ?: 'Self'),
-                'name' => (string) $p->name,
-                'age' => (int) $p->age,
-                'gender' => (string) $p->gender,
-                'bloodGroup' => (string) ($p->blood_group ?? ''),
-                'allergies' => ClinicService::parseStringArray($p->allergies),
-                'visitCount' => (int) ($p->visit_count ?? 0),
-                'lastVisitDate' => $p->last_visit_date,
-                'lastDoctorName' => (string) ($p->last_doctor_name ?? ''),
-                'labReports' => $reportsBy[$p->id] ?? [],
-            ])->values(),
+            'patients' => $rows->map(function ($p) use ($reportsBy, $latestAptBy) {
+                $la = $latestAptBy[$p->id] ?? null;
+                return [
+                    'id' => (string) $p->id,
+                    'uhid' => (string) $p->uhid,
+                    'phone' => (string) $p->phone,
+                    'relationship' => (string) ($p->relationship ?: 'Self'),
+                    'name' => (string) $p->name,
+                    'age' => (int) $p->age,
+                    'gender' => (string) $p->gender,
+                    'bloodGroup' => (string) ($p->blood_group ?? ''),
+                    'allergies' => ClinicService::parseStringArray($p->allergies),
+                    'visitCount' => (int) ($p->visit_count ?? 0),
+                    'lastVisitDate' => $p->last_visit_date,
+                    'lastDoctorName' => (string) ($p->last_doctor_name ?? ($la->doctor_name ?? '')),
+                    'latestAppointmentId' => $la ? (string) $la->id : null,
+                    'latestTokenNumber' => $la ? (string) $la->token_number : '',
+                    'diseaseType' => (string) (($la->disease_type ?? '') ?: ($p->disease_type ?? '')),
+                    'symptoms' => (string) (($la->symptoms ?? '') ?: ($p->latest_symptoms ?? '')),
+                    'bloodPressure' => (string) (($la->vitals_bp ?? '') ?: ($p->latest_bp ?? '')),
+                    'bloodSugar' => (string) (($la->vitals_sugar ?? '') ?: ($p->vitals_sugar ?? '')),
+                    'doctorRoom' => $la ? (string) ($la->doctor_room ?? '') : '',
+                    'labReports' => $reportsBy[$p->id] ?? [],
+                ];
+            })->values(),
         ]);
     }
 
@@ -158,6 +181,19 @@ class PatientController extends Controller
         $allergies = ClinicService::parseStringArray($request->input('allergies', ''));
         $relationship = trim((string) $request->input('relationship', 'Self')) ?: 'Self';
         $bloodGroup = strtoupper(trim((string) $request->input('bloodGroup', '')));
+        $address = trim((string) $request->input('address', ''));
+        $symptoms = trim((string) ($request->input('symptoms') ?? $request->input('latestSymptoms') ?? ''));
+        $diseaseType = trim((string) ($request->input('diseaseType') ?? $request->input('disease_type') ?? ''));
+        $bloodPressure = trim((string) ($request->input('bloodPressure') ?? $request->input('latestBp') ?? ''));
+        $bpSys = trim((string) $request->input('bpSystolic', ''));
+        $bpDia = trim((string) $request->input('bpDiastolic', ''));
+        if ($bloodPressure === '' && ($bpSys !== '' || $bpDia !== '')) {
+            $bloodPressure = "{$bpSys}/{$bpDia} mmHg";
+        }
+        $bloodSugar = trim((string) ($request->input('bloodSugar') ?? $request->input('vitalsSugar') ?? ''));
+        $temperature = trim((string) ($request->input('temperature') ?? $request->input('vitalsTemperature') ?? ''));
+        $pulse = trim((string) ($request->input('pulse') ?? $request->input('vitalsPulse') ?? ''));
+        $weight = trim((string) ($request->input('weight') ?? $request->input('vitalsWeight') ?? ''));
 
         DB::table('patients')->insert([
             'id' => $id,
@@ -170,6 +206,14 @@ class PatientController extends Controller
             'gender' => $gender,
             'blood_group' => $bloodGroup,
             'allergies' => json_encode($allergies),
+            'address' => $address ?: null,
+            'latest_symptoms' => $symptoms ?: null,
+            'disease_type' => $diseaseType ?: null,
+            'latest_bp' => $bloodPressure ?: null,
+            'vitals_sugar' => $bloodSugar ?: null,
+            'vitals_temperature' => $temperature ?: null,
+            'vitals_pulse' => $pulse ?: null,
+            'vitals_weight' => $weight ?: null,
             'visit_count' => 0,
         ]);
 
@@ -177,6 +221,7 @@ class PatientController extends Controller
             'patient' => [
                 'id' => $id,
                 'uhid' => $uhid,
+                'patientIdCode' => $uhid,
                 'phone' => $phone,
                 'relationship' => $relationship,
                 'name' => $name,
@@ -184,6 +229,14 @@ class PatientController extends Controller
                 'gender' => $gender,
                 'bloodGroup' => $bloodGroup,
                 'allergies' => $allergies,
+                'address' => $address,
+                'symptoms' => $symptoms,
+                'diseaseType' => $diseaseType,
+                'bloodPressure' => $bloodPressure,
+                'bloodSugar' => $bloodSugar,
+                'temperature' => $temperature,
+                'pulse' => $pulse,
+                'weight' => $weight,
                 'visitCount' => 0,
                 'labReports' => [],
             ],
@@ -205,14 +258,102 @@ class PatientController extends Controller
         if ($request->has('whatsappFollowupReminder')) $update['whatsapp_followup_reminder'] = $request->boolean('whatsappFollowupReminder') ? 1 : 0;
         if ($request->has('whatsappMedicineReminder')) $update['whatsapp_medicine_reminder'] = $request->boolean('whatsappMedicineReminder') ? 1 : 0;
         if ($request->has('chronicConditions')) $update['chronic_conditions'] = json_encode(ClinicService::parseStringArray($request->input('chronicConditions')));
-        if ($request->has('latestBp')) $update['latest_bp'] = (string) $request->input('latestBp', '');
-        if ($request->has('vitalsSugar')) $update['vitals_sugar'] = (string) $request->input('vitalsSugar', '');
-        if ($request->has('vitalsWeight')) $update['vitals_weight'] = (string) $request->input('vitalsWeight', '');
+        if ($request->has('latestBp') || $request->has('bloodPressure')) $update['latest_bp'] = (string) ($request->input('bloodPressure') ?? $request->input('latestBp', ''));
+        if ($request->has('vitalsSugar') || $request->has('bloodSugar')) $update['vitals_sugar'] = (string) ($request->input('bloodSugar') ?? $request->input('vitalsSugar', ''));
+        if ($request->has('vitalsWeight') || $request->has('weight')) $update['vitals_weight'] = (string) ($request->input('weight') ?? $request->input('vitalsWeight', ''));
+        if ($request->has('vitalsTemperature') || $request->has('temperature')) $update['vitals_temperature'] = (string) ($request->input('temperature') ?? $request->input('vitalsTemperature', ''));
+        if ($request->has('vitalsPulse') || $request->has('pulse')) $update['vitals_pulse'] = (string) ($request->input('pulse') ?? $request->input('vitalsPulse', ''));
+        if ($request->has('address')) $update['address'] = (string) $request->input('address', '');
+        if ($request->has('symptoms') || $request->has('latestSymptoms')) $update['latest_symptoms'] = (string) ($request->input('symptoms') ?? $request->input('latestSymptoms', ''));
+        if ($request->has('diseaseType')) $update['disease_type'] = (string) $request->input('diseaseType', '');
 
         if (!empty($update)) {
             DB::table('patients')->where('id', $id)->update($update);
         }
         return response()->json(['ok' => true]);
+    }
+
+    public function idCard(Request $request, string $id)
+    {
+        $session = TokenAuthService::getSession($request);
+        if (!$session) return response()->json(['error' => 'Unauthorized.'], 401);
+
+        $pat = DB::table('patients')->where('id', $id)->orWhere('uhid', strtoupper($id))->first();
+        if (!$pat) return response()->json(['error' => 'Patient not found.'], 404);
+        if ($session['role'] === 'PATIENT' && (string) ($pat->user_id ?? '') !== $session['userId']) {
+            return response()->json(['error' => 'Forbidden.'], 403);
+        }
+
+        // Latest appointment (prefer active or most recent)
+        $aptId = $request->query('appointmentId');
+        $aptQuery = DB::table('appointments as a')
+            ->join('users as d', 'd.id', '=', 'a.doctor_id')
+            ->where('a.patient_id', $pat->id)
+            ->select('a.*', 'd.name as doctor_name', 'd.specialty as doctor_specialty', 'd.room as doctor_room');
+        if ($aptId) {
+            $aptQuery->where('a.id', $aptId);
+        } else {
+            $aptQuery->orderByDesc('a.apt_date')->orderByDesc('a.created_at');
+        }
+        $apt = $aptQuery->first();
+
+        $symptoms = trim((string) (($apt->symptoms ?? '') ?: ($pat->latest_symptoms ?? '')));
+        $diseaseType = trim((string) (($apt->disease_type ?? '') ?: ($pat->disease_type ?? '')));
+        $bp = trim((string) (($apt->vitals_bp ?? '') ?: ($pat->latest_bp ?? '')));
+        $sugar = trim((string) (($apt->vitals_sugar ?? '') ?: ($pat->vitals_sugar ?? '')));
+        $temp = trim((string) (($apt->vitals_temp ?? '') ?: ($pat->vitals_temperature ?? '')));
+        $pulse = trim((string) (($apt->vitals_pulse ?? '') ?: ($pat->vitals_pulse ?? '')));
+        $weight = trim((string) (($apt->vitals_weight ?? '') ?: ($pat->vitals_weight ?? '')));
+        $tokenNo = (string) ($apt->token_number ?? '');
+        $doctorName = (string) ($apt->doctor_name ?? '');
+        $doctorRoom = (string) ($apt->doctor_room ?? '');
+        $visitDate = (string) ($apt->apt_date ?? ClinicService::today());
+
+        $qrLines = [
+            'AURACARE AI PATIENT ID',
+            'ID: ' . $pat->uhid,
+            $tokenNo ? 'Token: ' . $tokenNo : null,
+            'Name: ' . $pat->name,
+            'Phone: ' . $pat->phone,
+            $diseaseType ? 'Disease: ' . $diseaseType : null,
+            $symptoms ? 'Symptoms: ' . $symptoms : null,
+            $bp ? 'BP: ' . $bp : null,
+            $sugar ? 'Sugar: ' . $sugar : null,
+            $doctorName ? "Doctor: {$doctorName}" . ($doctorRoom ? " ({$doctorRoom})" : '') : null,
+            'Date: ' . $visitDate,
+        ];
+        $qrPayload = implode("\n", array_filter($qrLines));
+
+        return response()->json([
+            'idCard' => [
+                'patientId' => (string) $pat->id,
+                'patientIdCode' => (string) $pat->uhid,
+                'tokenNo' => $tokenNo,
+                'name' => (string) $pat->name,
+                'age' => (int) $pat->age,
+                'gender' => (string) $pat->gender,
+                'bloodGroup' => (string) ($pat->blood_group ?? ''),
+                'phone' => (string) $pat->phone,
+                'address' => (string) ($pat->address ?? ''),
+                'allergies' => ClinicService::parseStringArray($pat->allergies),
+                'symptoms' => $symptoms,
+                'diseaseType' => $diseaseType,
+                'bloodPressure' => $bp,
+                'bloodSugar' => $sugar,
+                'temperature' => $temp,
+                'pulse' => $pulse,
+                'weight' => $weight,
+                'doctorName' => $doctorName,
+                'doctorSpecialty' => (string) ($apt->doctor_specialty ?? ''),
+                'doctorRoom' => $doctorRoom,
+                'visitDate' => $visitDate,
+                'timeSlot' => (string) ($apt->time_slot ?? ''),
+                'mode' => (string) ($apt->mode ?? 'IN_CLINIC'),
+                'clinicName' => ClinicService::CLINIC_NAME,
+                'clinicHelplines' => ['7904081930', '6382724913', '9442705665', '9489858455'],
+                'qrPayload' => $qrPayload,
+            ],
+        ]);
     }
 
     public function attachLabReport(Request $request)

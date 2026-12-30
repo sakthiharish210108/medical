@@ -87,9 +87,17 @@ class AppointmentController extends Controller
                 'visitSource' => (string) ($r->visit_source ?? 'PRE_BOOKED'),
                 'smsAlertSent' => (bool) ($r->sms_alert_sent ?? 0),
                 'symptoms' => (string) ($r->symptoms ?? ''),
+                'diseaseType' => (string) ($r->disease_type ?? ''),
                 'aiTriageSummary' => (string) ($r->ai_triage_summary ?? ''),
                 'aiTriageUrgency' => (string) ($r->ai_triage_urgency ?? ''),
-                'vitals' => ($bp || $temp || $spo2) ? ['bp' => $bp, 'temp' => $temp, 'spo2' => $spo2] : null,
+                'vitals' => ($bp || $temp || $spo2) ? [
+                    'bp' => $bp,
+                    'temp' => $temp,
+                    'spo2' => $spo2,
+                    'sugar' => (string) ($r->vitals_sugar ?? ''),
+                    'pulse' => (string) ($r->vitals_pulse ?? ''),
+                    'weight' => (string) ($r->vitals_weight ?? ''),
+                ] : null,
                 'prescriptionId' => $r->prescription_id ? (string) $r->prescription_id : null,
                 'doctor' => [
                     'id' => (string) $r->doctor_id,
@@ -192,10 +200,29 @@ class AppointmentController extends Controller
             'visit_source' => $visitSource,
             'sms_alert_sent' => $request->boolean('smsAlertSent') ? 1 : 0,
             'symptoms' => (string) $request->input('symptoms', ''),
+            'disease_type' => trim((string) $request->input('diseaseType', '')) ?: null,
+            'vitals_bp' => trim((string) $request->input('bloodPressure', '')) ?: null,
+            'vitals_sugar' => trim((string) $request->input('bloodSugar', '')) ?: null,
+            'vitals_temp' => trim((string) $request->input('temperature', '')) ?: null,
+            'vitals_pulse' => trim((string) $request->input('pulse', '')) ?: null,
+            'vitals_weight' => trim((string) $request->input('weight', '')) ?: null,
             'ai_triage_summary' => (string) $request->input('aiTriageSummary', ''),
             'ai_triage_urgency' => (string) $request->input('aiTriageUrgency', ''),
             'checked_in_at' => $initialStatus === 'CHECKED_IN' ? now() : null,
         ]);
+
+        // Keep patient card summary fields updated if provided during intake/check-in
+        $patSync = [];
+        if ($request->filled('symptoms')) $patSync['latest_symptoms'] = trim((string) $request->input('symptoms'));
+        if ($request->filled('diseaseType')) $patSync['disease_type'] = trim((string) $request->input('diseaseType'));
+        if ($request->filled('bloodPressure')) $patSync['latest_bp'] = trim((string) $request->input('bloodPressure'));
+        if ($request->filled('bloodSugar')) $patSync['vitals_sugar'] = trim((string) $request->input('bloodSugar'));
+        if ($request->filled('temperature')) $patSync['vitals_temperature'] = trim((string) $request->input('temperature'));
+        if ($request->filled('pulse')) $patSync['vitals_pulse'] = trim((string) $request->input('pulse'));
+        if ($request->filled('weight')) $patSync['vitals_weight'] = trim((string) $request->input('weight'));
+        if (!empty($patSync)) {
+            DB::table('patients')->where('id', $patient->id)->update($patSync);
+        }
 
         return response()->json([
             'appointment' => [

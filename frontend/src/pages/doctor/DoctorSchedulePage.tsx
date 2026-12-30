@@ -106,7 +106,7 @@ export default function DoctorSchedulePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-[#141926]">My Schedule</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Manage your live availability status and inspect booked vs. open consultation slots.
           </p>
         </div>
@@ -158,7 +158,7 @@ export default function DoctorSchedulePage() {
                   }`}
                 >
                   <div className="text-xs font-bold text-[#141926]">{opt.label}</div>
-                  <div className="mt-0.5 text-[11px] text-slate-500">{opt.desc}</div>
+                  <div className="mt-0.5 text-[11px] text-slate-600">{opt.desc}</div>
                 </button>
               );
             })}
@@ -195,7 +195,7 @@ export default function DoctorSchedulePage() {
           </h2>
           <div className="flex gap-3 text-xs font-semibold">
             <span className="text-[#F04E23]">{bookedCount} Booked</span>
-            <span className="text-emerald-700">{openCount} Open</span>
+            <span className="text-emerald-800">{openCount} Open</span>
           </div>
         </div>
 
@@ -209,7 +209,7 @@ export default function DoctorSchedulePage() {
                   className="flex items-center justify-between rounded-xl border border-dashed border-slate-200 bg-[#FBF7F0] px-3 py-2.5 text-xs"
                 >
                   <span className="font-semibold text-slate-600">{slot}</span>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                     Open
                   </span>
                 </div>

@@ -11,6 +11,7 @@ import {
   Building2,
 } from "lucide-react";
 import { DoctorDetailCard, DoctorInfo } from "@/components/DoctorDetailCard";
+import { DoctorInfoChart } from "@/components/DoctorInfoChart";
 import { CLINIC_TIME_SLOTS, getTodayDateString } from "@/lib/queue";
 import { StatusBadge } from "@/components/StatusBadge";
 
@@ -149,13 +150,13 @@ function BookSlotInner() {
   if (confirmation) {
     return (
       <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-200 bg-white p-7 shadow-sm sm:p-9">
-        <div className="flex items-center gap-3 text-emerald-700">
+        <div className="flex items-center gap-3 text-emerald-800">
           <CheckCircle2 className="h-8 w-8" />
           <div>
             <h1 className="text-xl font-extrabold text-slate-900">
               Appointment Confirmed!
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               Your conflict-free slot is locked and added to the live clinic queue.
             </p>
           </div>
@@ -200,7 +201,7 @@ function BookSlotInner() {
           </button>
           <Link
             to="/patient/queue"
-            className="rounded-xl bg-[#F04E23] px-5 py-2 text-xs font-bold text-white hover:bg-[#D63B13]"
+            className="rounded-xl bg-[#C4320F] px-5 py-2 text-xs font-bold text-white hover:bg-[#A3280B]"
           >
             Track Live Queue
           </Link>
@@ -215,7 +216,7 @@ function BookSlotInner() {
         <h1 className="text-2xl font-extrabold text-slate-900">
           Book Conflict-Free Doctor Slot
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600">
           Backed by a unique MySQL index on <code>(doctor_id, apt_date, time_slot)</code> so double
           bookings are strictly prevented.
         </p>
@@ -238,7 +239,16 @@ function BookSlotInner() {
         </div>
       )}
 
-      <form onSubmit={handleBook} className="grid gap-6 lg:grid-cols-12">
+      <DoctorInfoChart
+        doctors={doctors}
+        selectedDoctorId={selectedDoctorId}
+        onBookDoctor={(id) => {
+          setSelectedDoctorId(id);
+          document.getElementById("book-slot-form")?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
+
+      <form id="book-slot-form" onSubmit={handleBook} className="grid gap-6 lg:grid-cols-12">
         {/* Step 1: Select Doctor */}
         <div className="space-y-4 lg:col-span-7">
           <div className="rounded-3xl border border-slate-200 bg-white p-5">
@@ -255,7 +265,7 @@ function BookSlotInner() {
                 />
               ))}
               {doctors.length === 0 && (
-                <div className="rounded-xl bg-slate-50 p-6 text-center text-xs text-slate-500">
+                <div className="rounded-xl bg-slate-50 p-6 text-center text-xs text-slate-600">
                   No doctors found yet. Run <code>/api/seed</code> to initialize XAMPP MySQL (medicine).
                 </div>
               )}
@@ -309,7 +319,7 @@ function BookSlotInner() {
                   onClick={() => setMode("TELEMEDICINE")}
                   className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition cursor-pointer ${
                     mode === "TELEMEDICINE"
-                      ? "border-[#F04E23] bg-[#F04E23] text-white"
+                      ? "border-[#F04E23] bg-[#C4320F] text-white"
                       : "border-slate-200 bg-[#FBF7F0] text-slate-700"
                   }`}
                 >
@@ -338,7 +348,7 @@ function BookSlotInner() {
                   Open Time Slots
                 </label>
                 {loadingSlots && (
-                  <span className="text-[11px] text-slate-400">Checking DB...</span>
+                  <span className="text-[11px] text-slate-600">Checking DB...</span>
                 )}
               </div>
               <div className="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
@@ -353,9 +363,9 @@ function BookSlotInner() {
                       onClick={() => setTimeSlot(slot)}
                       className={`inline-flex items-center justify-center gap-1 rounded-lg border px-2 py-2 text-[11px] font-semibold transition ${
                         locked
-                          ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through"
+                          ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-600 line-through"
                           : active
-                          ? "border-[#F04E23] bg-[#F04E23] text-white cursor-pointer"
+                          ? "border-[#F04E23] bg-[#C4320F] text-white cursor-pointer"
                           : "border-slate-200 bg-[#FBF7F0] text-slate-700 hover:border-[#141926] cursor-pointer"
                       }`}
                     >
@@ -406,7 +416,7 @@ export default function BookSlotPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-center text-sm text-slate-500">Loading booking form...</div>
+        <div className="p-8 text-center text-sm text-slate-600">Loading booking form...</div>
       }
     >
       <BookSlotInner />

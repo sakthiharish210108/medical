@@ -46,7 +46,7 @@ class TokenAuthService
         if (isset($payload['exp']) && $payload['exp'] < time()) {
             return null;
         }
-        if (!in_array($payload['role'] ?? '', ['PATIENT', 'DOCTOR', 'RECEPTIONIST'], true)) {
+        if (!in_array($payload['role'] ?? '', ['PATIENT', 'DOCTOR', 'RECEPTIONIST', 'NURSE'], true)) {
             return null;
         }
         return $payload;
@@ -83,6 +83,7 @@ class TokenAuthService
         return match ($role) {
             'DOCTOR' => '/doctor/dashboard',
             'RECEPTIONIST' => '/reception/dashboard',
+            'NURSE' => '/nurse/dashboard',
             default => '/patient/dashboard',
         };
     }

@@ -6,6 +6,7 @@ export const ALLOWED_DEMO_PHONES = [
 ] as const;
 
 export const CLINIC_NAME = "AuraCare AI Clinic & Telemedicine";
+export const CLINIC_EMAIL = "care@auracare.ai";
 export const CLINIC_RECEPTION_PHONE = "6382724913";
 export const CLINIC_WHATSAPP_NUMBER = "6382724913";
 export const CLINIC_SUPPORT_PHONE = "9489858455";

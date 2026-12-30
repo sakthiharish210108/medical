@@ -33,38 +33,63 @@ export default function RegisterPage() {
       };
       const res = await fetch("/api/auth/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: { error?: string; message?: string; redirectTo?: string } | null = null;
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          console.error("[AuraCare Register] Non-JSON response:", {
+            status: res.status,
+            statusText: res.statusText,
+            bodyPreview: rawText.slice(0, 300),
+            parseErr,
+          });
+        }
+      }
       if (!res.ok) {
-        setError(data.error || "Registration failed.");
+        console.error("[AuraCare Register] Request failed:", {
+          status: res.status,
+          response: data ?? rawText,
+        });
+        if (!data && res.status >= 500) {
+          setError(
+            `Backend API unreachable (HTTP ${res.status}). Confirm Laravel is running on http://127.0.0.1:8000.`
+          );
+        } else {
+          setError(data?.error || data?.message || `Registration failed (HTTP ${res.status}).`);
+        }
         return;
       }
       await refreshSession();
-      navigate(data.redirectTo || "/patient/dashboard", { replace: true });
-      
-    } catch {
-      setError("Network error during registration.");
+      navigate(data?.redirectTo || "/patient/dashboard", { replace: true });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error("[AuraCare Register] Network/fetch exception:", err);
+      setError(`Unable to reach registration API (${message}). Ensure Laravel is running on port 8000.`);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#FBF7F0] via-[#FFEAE3] to-[#FFF4E6] p-4 sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#FBF7F0] via-[#FFEAE3] to-[#FFF4E6] p-4 sm:p-8">
       <div className="w-full max-w-xl rounded-3xl border border-[#F5D5C8] bg-white p-7 shadow-sm sm:p-9">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/">
             <BrandLogo light={false} subtitle="Patient Registration" />
           </Link>
-          <span className="rounded-full border border-[#FF7A45]/60 bg-[#FFF4E6] px-3 py-1 text-[11px] font-bold text-[#B84312]">
+          <span className="rounded-full border border-[#FF7A45]/60 bg-[#FFF4E6] px-3 py-1 text-[11px] font-bold text-[#9E2A0E]">
             Auto UHID Issued
           </span>
         </div>
 
         <h1 className="text-2xl font-bold text-[#141926]">Create Patient Account</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600">
           Your unique Hospital ID (UHID) is generated automatically in the <code>medicine</code>{" "}
           database.
         </p>
@@ -213,13 +238,13 @@ export default function RegisterPage() {
           Strict privacy: patients can only access their own records &amp; prescriptions.
         </div>
 
-        <p className="mt-4 text-center text-xs text-slate-500">
+        <p className="mt-4 text-center text-xs text-slate-600">
           Already registered?{" "}
           <Link to="/login" className="font-semibold text-[#141926] hover:underline">
             Sign in
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   );
 }

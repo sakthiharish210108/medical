@@ -335,7 +335,7 @@ export default function PatientDashboardPage() {
       <div className="rounded-3xl bg-gradient-to-r from-[#141926] via-[#1C2438] to-[#2A1D21] p-6 text-white shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F04E23] text-lg font-black text-white ring-2 ring-[#FF7A45]/50">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#C4320F] text-lg font-black text-white ring-2 ring-[#FF7A45]/50">
               {getInitials(activeProfile?.name || "Patient")}
             </div>
             <div>
@@ -380,7 +380,7 @@ export default function PatientDashboardPage() {
             )}
             <Link
               to="/patient/ai-triage"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#F04E23] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#D63B13]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#C4320F] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#A3280B]"
             >
               <Sparkles className="h-4 w-4" />
               AI Symptom Triage
@@ -398,7 +398,7 @@ export default function PatientDashboardPage() {
 
       {/* Active Token + Doctor Card (NO duplicate In Consultation badge; wait hidden when IN_CONSULTATION) */}
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
           Loading your clinical dashboard...
         </div>
       ) : activeAppointment ? (
@@ -416,7 +416,7 @@ export default function PatientDashboardPage() {
                   <div className="text-sm font-bold text-[#141926]">
                     {activeAppointment.date} at {activeAppointment.timeSlot}
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-slate-600">
                     Patient: {activeAppointment.patient?.name} (
                     {activeAppointment.patient?.uhid})
                   </div>
@@ -453,7 +453,7 @@ export default function PatientDashboardPage() {
               </span>
               {activeAppointment.paymentStatus === "PAID" ? (
                 <>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#FF7A45]/60 bg-[#FFF4E6] px-2.5 py-0.5 text-[11px] font-bold text-[#B84312]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#FF7A45]/60 bg-[#FFF4E6] px-2.5 py-0.5 text-[11px] font-bold text-[#9E2A0E]">
                     <CheckCircle2 className="h-3 w-3" />
                     Paid {activeAppointment.paymentMode !== "NONE" ? `(${activeAppointment.paymentMode})` : ""}
                   </span>
@@ -577,7 +577,7 @@ export default function PatientDashboardPage() {
             <button
               type="submit"
               disabled={uploading}
-              className="rounded-lg bg-[#F04E23] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#D63B13] cursor-pointer"
+              className="rounded-lg bg-[#C4320F] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#A3280B] cursor-pointer"
             >
               {uploading ? "Uploading..." : "Attach"}
             </button>
@@ -587,7 +587,7 @@ export default function PatientDashboardPage() {
         <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
           <CalendarPlus className="mx-auto h-8 w-8 text-[#141926]" />
           <h2 className="mt-3 text-base font-bold text-[#141926]">No active appointments</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Start with AI Symptom Triage or book a conflict-free doctor slot online.
           </p>
           <div className="mt-4 flex justify-center gap-3">
@@ -611,7 +611,7 @@ export default function PatientDashboardPage() {
           <label className="flex items-center justify-between rounded-xl border border-slate-200 bg-[#FBF7F0] px-3.5 py-2.5 text-xs cursor-pointer">
             <span>
               <strong className="block text-[#141926]">Follow-up Date Alerts</strong>
-              <span className="text-slate-500">Receive reminder 1 day before follow-up</span>
+              <span className="text-slate-600">Receive reminder 1 day before follow-up</span>
             </span>
             <input
               type="checkbox"
@@ -623,7 +623,7 @@ export default function PatientDashboardPage() {
           <label className="flex items-center justify-between rounded-xl border border-slate-200 bg-[#FBF7F0] px-3.5 py-2.5 text-xs cursor-pointer">
             <span>
               <strong className="block text-[#141926]">Daily Medicine Schedule</strong>
-              <span className="text-slate-500">Morning &amp; night dosage reminders</span>
+              <span className="text-slate-600">Morning &amp; night dosage reminders</span>
             </span>
             <input
               type="checkbox"
@@ -653,7 +653,7 @@ export default function PatientDashboardPage() {
             </a>
             <a
               href={`tel:${CLINIC_RECEPTION_PHONE}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6C8A8] bg-[#FFF4E6] px-4 py-2 text-xs font-bold text-[#B84312]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6C8A8] bg-[#FFF4E6] px-4 py-2 text-xs font-bold text-[#9E2A0E]"
             >
               <Phone className="h-3.5 w-3.5" />
               Reception: {CLINIC_RECEPTION_PHONE}
@@ -676,7 +676,7 @@ export default function PatientDashboardPage() {
         >
           <FileText className="h-5 w-5 text-[#F04E23]" />
           <h3 className="mt-3 text-sm font-bold text-[#141926]">My Health Profile</h3>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             Allergies, blood group, chronic conditions, vitals &amp; visit history.
           </p>
         </Link>
@@ -686,7 +686,7 @@ export default function PatientDashboardPage() {
         >
           <FileDown className="h-5 w-5 text-[#141926]" />
           <h3 className="mt-3 text-sm font-bold text-[#141926]">PDF Prescriptions &amp; Bills</h3>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             Download structured Rx PDFs &amp; upload lab reports.
           </p>
         </Link>
@@ -696,7 +696,7 @@ export default function PatientDashboardPage() {
         >
           <Clock className="h-5 w-5 text-[#FF7A45]" />
           <h3 className="mt-3 text-sm font-bold text-[#141926]">Live Token Queue</h3>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             Real-time token status &amp; wait-time predictor.
           </p>
         </Link>
@@ -833,7 +833,7 @@ export default function PatientDashboardPage() {
           <div className="w-full max-w-sm rounded-3xl border border-[#F6C8A8] bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#141926]">Pay Consultation Fee</h3>
-              <button onClick={() => setPayApt(null)} className="text-slate-400 cursor-pointer">
+              <button onClick={() => setPayApt(null)} className="text-slate-600 cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -886,7 +886,7 @@ export default function PatientDashboardPage() {
               <button
                 type="button"
                 onClick={() => setRescheduleApt(null)}
-                className="text-slate-400 cursor-pointer"
+                className="text-slate-600 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -915,9 +915,9 @@ export default function PatientDashboardPage() {
                       onClick={() => setNewSlot(slot)}
                       className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold ${
                         locked
-                          ? "bg-slate-100 text-slate-400 line-through"
+                          ? "bg-slate-100 text-slate-600 line-through"
                           : newSlot === slot
-                          ? "border-[#F04E23] bg-[#F04E23] text-white cursor-pointer"
+                          ? "border-[#F04E23] bg-[#C4320F] text-white cursor-pointer"
                           : "border-slate-200 bg-[#FBF7F0] text-slate-700 cursor-pointer"
                       }`}
                     >

@@ -121,7 +121,7 @@ export default function AiTriagePage() {
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F04E23] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#D63B13] disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#C4320F] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#A3280B] disabled:opacity-60 cursor-pointer"
         >
           <Sparkles className="h-4 w-4" />
           {loading ? "Analyzing symptoms..." : "Run AI Triage Assessment"}

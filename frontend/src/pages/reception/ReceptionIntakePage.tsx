@@ -2,16 +2,30 @@ import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  IdCard,
   MessageCircle,
   Search,
   UserPlus,
   Users,
   Ticket,
 } from "lucide-react";
-import { buildWhatsAppLink, CLINIC_NAME } from "@/lib/clinic";
+import { ALLOWED_DEMO_PHONES, buildWhatsAppLink, CLINIC_NAME } from "@/lib/clinic";
 import { DoctorDetailCard, DoctorInfo } from "@/components/DoctorDetailCard";
+import { PatientIdCardData, PatientIdCardModal } from "@/components/PatientIdCardModal";
 import { CLINIC_TIME_SLOTS, getTodayDateString } from "@/lib/queue";
 import { StatusBadge } from "@/components/StatusBadge";
+
+const DISEASE_TYPES = [
+  "General Fever",
+  "Cardiac",
+  "Diabetes",
+  "Respiratory",
+  "Ortho",
+  "Skin",
+  "Pediatric",
+  "Neurology",
+  "General Checkup",
+] as const;
 
 interface LookedUpPatient {
   id: string;
@@ -45,6 +59,13 @@ export default function SmartPatientEntryPage() {
   const [paymentMode, setPaymentMode] = useState<"UPI" | "CASH" | "CARD">("UPI");
   const [sendWhatsAppAlert, setSendWhatsAppAlert] = useState(true);
   const [symptoms, setSymptoms] = useState("");
+  const [diseaseType, setDiseaseType] = useState("");
+  const [bloodPressure, setBloodPressure] = useState("");
+  const [bloodSugar, setBloodSugar] = useState("");
+  const [temperature, setTemperature] = useState("");
+  const [pulse, setPulse] = useState("");
+  const [weight, setWeight] = useState("");
+  const [idCardData, setIdCardData] = useState<PatientIdCardData | null>(null);
   const [showAddFamily, setShowAddFamily] = useState(false);
 
   const [newForm, setNewForm] = useState({
@@ -64,6 +85,8 @@ export default function SmartPatientEntryPage() {
     token?: string;
     uhid?: string;
     waUrl?: string;
+    patientId?: string;
+    appointmentId?: string;
   } | null>(null);
 
   const today = getTodayDateString();
@@ -122,6 +145,29 @@ export default function SmartPatientEntryPage() {
     }
   }
 
+  async function openIdCard(patientId: string, appointmentId?: string) {
+    try {
+      const qs = appointmentId ? `?appointmentId=${encodeURIComponent(appointmentId)}` : "";
+      const res = await fetch(`/api/patients/${encodeURIComponent(patientId)}/id-card${qs}`);
+      const json = await res.json();
+      if (!res.ok || !json.idCard) {
+        setFeedback((prev) =>
+          prev
+            ? { ...prev, text: `${prev.text} (Could not open ID card preview: ${json.error || "try Print ID Card button"})` }
+            : { type: "err", text: json.error || "Could not prepare Patient ID Card." }
+        );
+        return;
+      }
+      setIdCardData(json.idCard);
+    } catch {
+      setFeedback((prev) =>
+        prev
+          ? { ...prev, text: `${prev.text} (Network error loading ID card preview.)` }
+          : { type: "err", text: "Network error loading Patient ID Card." }
+      );
+    }
+  }
+
   async function issueTokenForPatient(patientId: string, uhid: string) {
     if (!selectedDoctorId || !timeSlot) {
       setFeedback({ type: "err", text: "Select a doctor and available time slot." });
@@ -143,6 +189,12 @@ export default function SmartPatientEntryPage() {
         smsAlertSent: sendWhatsAppAlert,
         status: "CHECKED_IN",
         symptoms,
+        diseaseType,
+        bloodPressure,
+        bloodSugar,
+        temperature,
+        pulse,
+        weight,
       }),
     });
     const data = await res.json();
@@ -158,15 +210,25 @@ export default function SmartPatientEntryPage() {
           `${CLINIC_NAME}: Hello ${data.appointment.patient.name}, your Token is ${data.appointment.tokenNumber} (${assignedDoc?.name || "Doctor"}, Room ${assignedDoc?.room || "Suite"}). Est. wait ~10 mins.`
         )
       : undefined;
+    const createdAptId = data.appointment?.id ? String(data.appointment.id) : undefined;
     setFeedback({
       type: "ok",
       text: `Checked in & live token issued for ${data.appointment.patient.name}!`,
       token: data.appointment.tokenNumber,
       uhid,
       waUrl,
+      patientId,
+      appointmentId: createdAptId,
     });
     setBookedSlots((prev) => [...prev, timeSlot]);
+    await openIdCard(patientId, createdAptId);
     setSymptoms("");
+    setDiseaseType("");
+    setBloodPressure("");
+    setBloodSugar("");
+    setTemperature("");
+    setPulse("");
+    setWeight("");
   }
 
   async function handleAssignReturning() {
@@ -196,6 +258,13 @@ export default function SmartPatientEntryPage() {
           ...newForm,
           phone: phoneToUse,
           relationship: isFamily ? newForm.relationship || "Family" : "Self",
+          symptoms,
+          diseaseType,
+          bloodPressure,
+          bloodSugar,
+          temperature,
+          pulse,
+          weight,
         }),
       });
       const patData = await patRes.json();
@@ -237,7 +306,7 @@ export default function SmartPatientEntryPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">Smart Patient Entry</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Instant Mobile / UHID lookup to separate Returning Patients (with family profiles) vs.
             New-to-Hospital visitors.
           </p>
@@ -260,7 +329,7 @@ export default function SmartPatientEntryPage() {
             }}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
               modeTab === "NEW"
-                ? "bg-[#F04E23] text-white"
+                ? "bg-[#C4320F] text-white"
                 : "text-slate-600 hover:bg-slate-50"
             }`}
           >
@@ -295,12 +364,22 @@ export default function SmartPatientEntryPage() {
               <span className="rounded-lg bg-[#141926] px-3 py-1 text-sm font-black text-white">
                 {feedback.token}
               </span>
+              {feedback.patientId && (
+                <button
+                  type="button"
+                  onClick={() => openIdCard(feedback.patientId!, feedback.appointmentId)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#C4320F] px-3 py-1 text-xs font-bold text-white hover:bg-[#A3280B] cursor-pointer"
+                >
+                  <IdCard className="h-3.5 w-3.5" />
+                  Print ID Card
+                </button>
+              )}
               {feedback.waUrl && (
                 <a
                   href={feedback.waUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700"
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-800"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   Send WhatsApp Alert
@@ -324,7 +403,7 @@ export default function SmartPatientEntryPage() {
             </label>
             <div className="flex flex-wrap gap-2">
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -340,13 +419,26 @@ export default function SmartPatientEntryPage() {
                 {searching ? "Searching..." : "Lookup Patient"}
               </button>
             </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-semibold text-slate-600">Demo phones:</span>
+              {ALLOWED_DEMO_PHONES.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setQuery(p)}
+                  className="rounded-full border border-[#E8DFCF] bg-[#FBF7F0] px-2.5 py-0.5 font-mono font-semibold text-[#141926] hover:border-[#F04E23] hover:text-[#B8300E] cursor-pointer"
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
           </form>
 
           {/* Returning Patient Verified Card + Family Picker */}
           {modeTab === "RETURNING" && matches.length > 0 && selectedPatient && (
             <div className="rounded-3xl border border-emerald-200 bg-white p-5 space-y-4 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-200">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Returning Patient Verified ({matches.length} profile
                   {matches.length > 1 ? "s" : ""} on number)
@@ -390,7 +482,10 @@ export default function SmartPatientEntryPage() {
                       {selectedPatient.name}
                     </h3>
                     <div className="text-xs font-mono font-bold text-[#141926]">
-                      UHID: {selectedPatient.uhid} · {selectedPatient.phone}
+                      UHID: {selectedPatient.uhid} ·{" "}
+                      <a href={`tel:${selectedPatient.phone}`} className="hover:text-[#B8300E] hover:underline">
+                        {selectedPatient.phone}
+                      </a>
                     </div>
                   </div>
                   <StatusBadge status="RETURNING" />
@@ -398,17 +493,17 @@ export default function SmartPatientEntryPage() {
 
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-700 sm:grid-cols-4">
                   <div className="rounded-lg bg-white p-2 border border-slate-100">
-                    <span className="text-[10px] text-slate-400 block">Age / Gender</span>
+                    <span className="text-[10px] text-slate-600 block">Age / Gender</span>
                     <strong>
                       {selectedPatient.age} yrs · {selectedPatient.gender}
                     </strong>
                   </div>
                   <div className="rounded-lg bg-white p-2 border border-slate-100">
-                    <span className="text-[10px] text-slate-400 block">Blood Group</span>
+                    <span className="text-[10px] text-slate-600 block">Blood Group</span>
                     <strong>{selectedPatient.bloodGroup || "—"}</strong>
                   </div>
                   <div className="rounded-lg bg-white p-2 border border-slate-100">
-                    <span className="text-[10px] text-slate-400 block">Last Visit</span>
+                    <span className="text-[10px] text-slate-600 block">Last Visit</span>
                     <strong>
                       {selectedPatient.lastVisitDate
                         ? new Date(selectedPatient.lastVisitDate).toLocaleDateString()
@@ -416,7 +511,7 @@ export default function SmartPatientEntryPage() {
                     </strong>
                   </div>
                   <div className="rounded-lg bg-white p-2 border border-slate-100">
-                    <span className="text-[10px] text-slate-400 block">Last Doctor</span>
+                    <span className="text-[10px] text-slate-600 block">Last Doctor</span>
                     <strong>{selectedPatient.lastDoctorName || "—"}</strong>
                   </div>
                 </div>
@@ -504,7 +599,7 @@ export default function SmartPatientEntryPage() {
                   <h2 className="text-base font-bold text-slate-900">
                     New-to-Hospital Fast Registration
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     Auto-generates a unique UHID (e.g. AC-2026-105), saves profile, and issues a
                     live token in one step.
                   </p>
@@ -527,6 +622,19 @@ export default function SmartPatientEntryPage() {
                   onChange={(e) => setNewForm({ ...newForm, phone: e.target.value })}
                   className="rounded-xl border border-slate-200 bg-[#FBF7F0] px-3.5 py-2.5 text-sm"
                 />
+                <div className="sm:col-span-2 flex flex-wrap items-center gap-1.5 text-[11px] -mt-1">
+                  <span className="font-semibold text-slate-600">Quick-fill clinic/demo phone:</span>
+                  {ALLOWED_DEMO_PHONES.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setNewForm((f) => ({ ...f, phone: p }))}
+                      className="rounded-full border border-[#E8DFCF] bg-[#FFF4E6] px-2 py-0.5 font-mono font-semibold text-[#141926] hover:border-[#F04E23] cursor-pointer"
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
                 <input
                   required
                   type="number"
@@ -563,7 +671,7 @@ export default function SmartPatientEntryPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F04E23] py-3 text-sm font-bold text-white hover:bg-[#D63B13] disabled:opacity-60 cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C4320F] py-3 text-sm font-bold text-white hover:bg-[#A3280B] disabled:opacity-60 cursor-pointer"
               >
                 <Ticket className="h-4 w-4" />
                 {submitting ? "Generating UHID & Token..." : "Register Patient & Issue Live Token"}
@@ -693,13 +801,101 @@ export default function SmartPatientEntryPage() {
               <span>Send WhatsApp / SMS token, room &amp; wait-time alert</span>
             </label>
 
-            <textarea
-              rows={2}
-              value={symptoms}
-              onChange={(e) => setSymptoms(e.target.value)}
-              placeholder="Brief chief complaint / walk-in notes..."
-              className="w-full rounded-xl border border-slate-200 bg-[#FBF7F0] p-3 text-xs"
-            />
+            <div className="rounded-2xl border border-[#E8DFCF] bg-[#FBF7F0]/70 p-3.5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#141926]">
+                  ID Card Clinical Details &amp; Vitals
+                </span>
+                <span className="text-[10px] text-slate-600">Blank = ruled line on print</span>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                  Type of Disease / Category
+                </label>
+                <input
+                  list="auracare-disease-types"
+                  value={diseaseType}
+                  onChange={(e) => setDiseaseType(e.target.value)}
+                  placeholder="e.g. General Fever, Cardiac, Diabetes..."
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#141926]"
+                />
+                <datalist id="auracare-disease-types">
+                  {DISEASE_TYPES.map((dt) => (
+                    <option key={dt} value={dt} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                    Blood Pressure (BP)
+                  </label>
+                  <input
+                    value={bloodPressure}
+                    onChange={(e) => setBloodPressure(e.target.value)}
+                    placeholder="e.g. 120/80 mmHg"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#141926]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                    Blood Sugar
+                  </label>
+                  <input
+                    value={bloodSugar}
+                    onChange={(e) => setBloodSugar(e.target.value)}
+                    placeholder="e.g. 110 mg/dL"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#141926]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold text-slate-600">
+                    Temp (opt.)
+                  </label>
+                  <input
+                    value={temperature}
+                    onChange={(e) => setTemperature(e.target.value)}
+                    placeholder="98.6°F"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-[#141926]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold text-slate-600">
+                    Pulse (opt.)
+                  </label>
+                  <input
+                    value={pulse}
+                    onChange={(e) => setPulse(e.target.value)}
+                    placeholder="76 bpm"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-[#141926]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold text-slate-600">
+                    Weight (opt.)
+                  </label>
+                  <input
+                    value={weight}
+                    onChange={(e) => setWeight(e.target.value)}
+                    placeholder="68 kg"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-[#141926]"
+                  />
+                </div>
+              </div>
+
+              <textarea
+                rows={2}
+                value={symptoms}
+                onChange={(e) => setSymptoms(e.target.value)}
+                placeholder="Symptoms / chief complaint (printed on QR ID card)..."
+                className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs outline-none focus:border-[#141926]"
+              />
+            </div>
 
             {modeTab === "RETURNING" && selectedPatient && (
               <button
@@ -715,6 +911,14 @@ export default function SmartPatientEntryPage() {
           </div>
         </div>
       </div>
+
+      {idCardData && (
+        <PatientIdCardModal
+          data={idCardData}
+          preparedBanner
+          onClose={() => setIdCardData(null)}
+        />
+      )}
     </div>
   );
 }

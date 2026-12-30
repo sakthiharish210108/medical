@@ -133,7 +133,7 @@ export default function PatientHealthProfilePage() {
           <h1 className="text-2xl font-extrabold text-[#141926]">
             My Health Profile
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Allergies, blood group, chronic conditions, recorded vitals, and past consultations.
           </p>
         </div>
@@ -192,7 +192,7 @@ export default function PatientHealthProfilePage() {
           {/* Vitals Strip */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                 <HeartPulse className="h-4 w-4 text-rose-600" />
                 Blood Pressure (BP)
               </div>
@@ -201,7 +201,7 @@ export default function PatientHealthProfilePage() {
               </div>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                 <Droplets className="h-4 w-4 text-[#F04E23]" />
                 Blood Sugar
               </div>
@@ -210,7 +210,7 @@ export default function PatientHealthProfilePage() {
               </div>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                 <Scale className="h-4 w-4 text-[#FF7A45]" />
                 Weight
               </div>
@@ -231,7 +231,7 @@ export default function PatientHealthProfilePage() {
                 Update Chronic Conditions &amp; Vitals
               </h3>
               {savedMsg && (
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800">
                   <CheckCircle2 className="h-4 w-4" />
                   {savedMsg}
                 </span>
@@ -293,7 +293,7 @@ export default function PatientHealthProfilePage() {
                           ({rx.rxCode})
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-slate-600">
                         {rx.doctor?.name} ({rx.doctor?.specialty}) · {rx.appointment?.date} · Token{" "}
                         {rx.appointment?.tokenNumber} · {formatINR(rx.grandTotal)}
                       </div>
@@ -309,7 +309,7 @@ export default function PatientHealthProfilePage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 No past completed consultations recorded for {current.name} yet.
               </p>
             )}

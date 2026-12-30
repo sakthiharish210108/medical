@@ -187,7 +187,7 @@ export default function DoctorConsultationPage() {
 
   if (!apt) {
     return (
-      <div className="p-8 text-center text-sm text-slate-500">
+      <div className="p-8 text-center text-sm text-slate-600">
         Loading consultation workspace...
       </div>
     );
@@ -213,7 +213,7 @@ export default function DoctorConsultationPage() {
               </h1>
               <StatusBadge status={apt.patientType} />
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               UHID: {apt.patient?.uhid} · {apt.patient?.age} yrs · {apt.patient?.gender} · Blood:{" "}
               {apt.patient?.bloodGroup || "—"} · Visits: {apt.patient?.visitCount ?? 0}
             </p>
@@ -341,7 +341,7 @@ export default function DoctorConsultationPage() {
                 <h2 className="text-sm font-bold text-[#141926]">
                   Structured Medications (5% GST)
                 </h2>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-600">
                   Real-time AI Allergy Guard checks every typed medicine against recorded allergies.
                 </p>
               </div>
@@ -353,7 +353,7 @@ export default function DoctorConsultationPage() {
                     { name: "", dosage: "1-0-1", timing: "After food", days: 5, unitPrice: 80 },
                   ])
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-[#FFF4E6] px-3 py-1.5 text-xs font-bold text-[#141926] hover:bg-[#FBE2CE] cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#FFF4E6] px-3 py-1.5 text-xs font-bold text-[#141926] hover:bg-[#FBE2CE] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Medicine
               </button>
@@ -410,7 +410,7 @@ export default function DoctorConsultationPage() {
                     <button
                       type="button"
                       onClick={() => setMedicines((m) => m.filter((_, i) => i !== idx))}
-                      className="sm:col-span-1 flex items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                      className="sm:col-span-1 flex items-center justify-center rounded-lg text-slate-600 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                       aria-label="Remove medicine"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -435,7 +435,7 @@ export default function DoctorConsultationPage() {
                     { name: "Nebulizer Mask", qty: 1, unitPrice: 200 },
                   ])
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-[#FFF4E6] px-3 py-1.5 text-xs font-bold text-[#141926] hover:bg-[#FBE2CE] cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#FFF4E6] px-3 py-1.5 text-xs font-bold text-[#141926] hover:bg-[#FBE2CE] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Equipment
               </button>
@@ -470,7 +470,7 @@ export default function DoctorConsultationPage() {
                 <button
                   type="button"
                   onClick={() => setEquipment((list) => list.filter((_, i) => i !== idx))}
-                  className="sm:col-span-1 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer"
+                  className="sm:col-span-1 flex items-center justify-center rounded-lg text-slate-600 hover:text-rose-600 cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -572,7 +572,7 @@ export default function DoctorConsultationPage() {
                 </a>
               ))
             ) : (
-              <p className="text-xs text-slate-400">No lab reports uploaded yet.</p>
+              <p className="text-xs text-slate-600">No lab reports uploaded yet.</p>
             )}
           </div>
         </div>

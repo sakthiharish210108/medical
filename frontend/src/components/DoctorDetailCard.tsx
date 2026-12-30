@@ -9,9 +9,20 @@ export interface DoctorInfo {
   specialty: string;
   experienceYears: number;
   room: string;
+  roomNumber?: string;
   consultationFee: number;
   availabilityStatus: string;
+  liveStatus?: string;
   avatarUrl?: string;
+  registrationNo?: string;
+  languages?: string[];
+  availableDays?: string[];
+  availableTimeSlots?: string[];
+  currentQueueCount?: number;
+  avgConsultMinutes?: number;
+  estimatedWaitMinutes?: number;
+  phone?: string;
+  bio?: string;
 }
 
 export function DoctorDetailCard({
@@ -48,6 +59,7 @@ export function DoctorDetailCard({
           {doctor.avatarUrl ? (
             <img
               src={doctor.avatarUrl}
+              loading="lazy"
               alt={doctor.name}
               className="h-12 w-12 rounded-xl object-cover border border-[#E8DFCF] shrink-0"
             />
@@ -58,8 +70,8 @@ export function DoctorDetailCard({
           )}
           <div className="min-w-0">
             <h3 className="truncate text-sm font-bold text-[#141926]">{doctor.name}</h3>
-            <p className="truncate text-xs font-medium text-[#D63B13]">{doctor.qualification}</p>
-            <p className="truncate text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+            <p className="truncate text-xs font-medium text-[#B8300E]">{doctor.qualification}</p>
+            <p className="truncate text-xs text-slate-600 flex items-center gap-1 mt-0.5">
               <Stethoscope className="h-3.5 w-3.5 shrink-0" />
               {doctor.specialty}
             </p>
@@ -78,10 +90,10 @@ export function DoctorDetailCard({
           <span className="truncate font-medium">{doctor.experienceYears} yrs exp</span>
         </div>
         <div className="flex items-center gap-1.5 rounded-lg bg-[#FBF7F0] px-2.5 py-1.5">
-          <IndianRupee className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+          <IndianRupee className="h-3.5 w-3.5 text-emerald-800 shrink-0" />
           <span className="truncate font-semibold text-[#141926]">
             ₹{doctor.consultationFee}{" "}
-            <span className="text-[10px] font-normal text-slate-500">(0% GST)</span>
+            <span className="text-[10px] font-normal text-slate-600">(0% GST)</span>
           </span>
         </div>
       </div>

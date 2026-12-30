@@ -23,10 +23,11 @@ export function LogoutButton({ compact = false }: { compact?: boolean }) {
       onClick={handleLogout}
       disabled={loading}
       title="Sign out"
-      className={`inline-flex items-center justify-center gap-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+      aria-label="Sign out"
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
         compact
-          ? "p-2 text-[#FBF7F0] hover:bg-white/10 hover:text-white"
-          : "w-full border border-white/15 bg-white/10 px-3 py-2 text-[#FFF4E6] hover:bg-white/20"
+          ? "min-h-[48px] min-w-[48px] p-3 text-[#FBF7F0] hover:bg-white/15 hover:text-white"
+          : "min-h-[48px] w-full border border-white/20 bg-white/10 px-4 py-3 text-[#FFF4E6] hover:bg-white/20"
       }`}
     >
       <LogOut className="h-4 w-4" />

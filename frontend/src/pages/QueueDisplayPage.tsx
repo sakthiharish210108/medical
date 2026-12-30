@@ -78,11 +78,13 @@ export default function QueueDisplayPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0C101A] via-[#141926] to-[#0C101A] p-6 text-white sm:p-8">
       {/* Header */}
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
-        <BrandLogo subtitle="Live Waiting Room Token Board" />
-        <div className="flex items-center gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#F04E23]/30 px-4 py-2 text-xs font-semibold text-[#FFEAE3] ring-1 ring-[#FF7A45]/40">
-            <Sparkles className="h-3.5 w-3.5 text-[#FF7A45]" />
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
+        <Link to="/" className="shrink-0">
+          <BrandLogo subtitle="Live Waiting Room Token Board" />
+        </Link>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#C4320F]/80 px-4 py-2 text-xs font-semibold text-white ring-1 ring-[#FF9A6E]/50">
+            <Sparkles className="h-3.5 w-3.5 text-[#FFD8C8]" />
             AI Flow: {data?.forecast.flowStatus || "Syncing..."} · Avg Wait ~
             {data?.forecast.estimatedMinutes ?? 0}m
           </div>
@@ -91,22 +93,23 @@ export default function QueueDisplayPage() {
           </div>
           <button
             onClick={loadQueue}
-            className="rounded-full bg-white/10 p-2 text-[#FBF7F0] hover:bg-white/20 cursor-pointer"
+            className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-white/10 p-3 text-[#FBF7F0] hover:bg-white/20 cursor-pointer"
             title="Refresh now"
+            aria-label="Refresh queue display"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
           </button>
           <Link
             to="/login"
-            className="rounded-full bg-white px-4 py-2 text-xs font-bold text-[#141926] hover:bg-[#FFF4E6]"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-white px-5 py-2 text-xs font-bold text-[#141926] hover:bg-[#FFF4E6]"
           >
             Portal Login
           </Link>
         </div>
-      </div>
+      </header>
 
       {/* Main Display Grid */}
-      <div className="mx-auto mt-7 grid max-w-7xl gap-6 lg:grid-cols-12">
+      <main className="mx-auto mt-7 grid max-w-7xl gap-6 lg:grid-cols-12">
         {/* Now Serving Spotlight */}
         <div className="lg:col-span-5">
           <div className="rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-md">
@@ -150,7 +153,7 @@ export default function QueueDisplayPage() {
                 ))
               ) : (
                 <div className="rounded-2xl border border-dashed border-white/25 p-10 text-center text-[#FBF7F0]/80">
-                  <div className="text-4xl font-black text-white/60">—</div>
+                  <div className="text-4xl font-black text-white/90">—</div>
                   <p className="mt-2 text-sm">Waiting for next token call...</p>
                 </div>
               )}
@@ -185,7 +188,7 @@ export default function QueueDisplayPage() {
                 >
                   <div>
                     <div className="text-sm font-bold text-white">{doc.name}</div>
-                    <div className="text-xs text-[#FFD8C8]/85">
+                    <div className="text-xs text-[#FFD8C8]">
                       {doc.specialty} · {doc.room}
                     </div>
                   </div>
@@ -202,7 +205,7 @@ export default function QueueDisplayPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
               <div>
                 <h2 className="text-lg font-extrabold text-[#141926]">Upcoming Token Queue</h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   Please watch for your token number &amp; proceed to the assigned suite room.
                 </p>
               </div>
@@ -229,7 +232,7 @@ export default function QueueDisplayPage() {
                           item.priority === "EMERGENCY"
                             ? "bg-rose-600 text-white"
                             : idx === 0
-                            ? "bg-[#F04E23] text-white"
+                            ? "bg-[#C4320F] text-white"
                             : "bg-[#141926] text-white"
                         }`}
                       >
@@ -255,7 +258,7 @@ export default function QueueDisplayPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       {idx === 0 && (
-                        <span className="rounded-full bg-[#F04E23] px-2.5 py-1 text-[11px] font-bold text-white">
+                        <span className="rounded-full bg-[#C4320F] px-2.5 py-1 text-[11px] font-bold text-white">
                           NEXT UP
                         </span>
                       )}
@@ -264,7 +267,7 @@ export default function QueueDisplayPage() {
                   </div>
                 ))
               ) : (
-                <div className="rounded-2xl border border-dashed border-slate-200 py-14 text-center text-sm text-slate-500">
+                <div className="rounded-2xl border border-dashed border-slate-200 py-14 text-center text-sm text-slate-600">
                   No tokens currently waiting in the queue.
                 </div>
               )}
@@ -288,13 +291,13 @@ export default function QueueDisplayPage() {
               </div>
             )}
 
-            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-600">
               <span>Privacy Protected: no patient names, phone numbers, or medical data shown.</span>
               <span>Auto-syncing every 4s</span>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
